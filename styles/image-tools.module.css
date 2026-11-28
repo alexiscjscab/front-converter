@@ -295,6 +295,8 @@
 .notice_info { background: #f1f5f2; color: #52665a; }
 .notice_success { background: #eaf5ed; color: #286246; }
 .notice_error { background: #fff0ee; color: #963f39; }
+.retryButton { margin-left: auto; padding: 2px 0 2px 8px; border: 0; background: transparent; color: inherit; cursor: pointer; font-size: 10px; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+.retryButton:hover { opacity: 0.75; }
 
 .submitButton {
   display: flex;

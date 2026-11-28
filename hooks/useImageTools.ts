@@ -1,7 +1,7 @@
 "use client";
 
 import { ChangeEvent, DragEvent, useCallback, useEffect, useRef, useState } from "react";
-import { convertImage, createPdf } from "@/services/image-api";
+import { ApiRequestError, convertImage, createPdf } from "@/services/image-api";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type {
   ConversionResult,
@@ -274,6 +274,7 @@ export function useImageTools() {
           error instanceof Error
             ? error.message
             : t("connectionError"),
+        retryable: error instanceof ApiRequestError,
       });
     } finally {
       setProcessing(false);

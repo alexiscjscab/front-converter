@@ -36,6 +36,7 @@ El navegador envía multipart sin fijar manualmente `Content-Type`, para que el 
 - **Convertir imagen:** formatos de entrada JPEG/JPG, PNG, WebP, TIFF, GIF estático y AVIF; salida PNG, JPEG, WebP, TIFF, GIF o AVIF. Se excluyen SVG y BMP. Las dimensiones originales se conservan; calidad entre 1 y 100.
 - **Crear PDF:** hasta 10 imágenes, orden y giro por página, tamaño A4/Letter/Fit, orientación, calidad y márgenes de 0 a 100 mm.
 - **Resultado:** previsualización de imagen o PDF, nombre sugerido de `Content-Disposition` y descarga explícita. Los objetos URL se revocan al reemplazar el resultado o desmontar el flujo.
+- **Errores de servicio:** los errores de red se muestran en el idioma seleccionado, detienen el estado de procesamiento y permiten reintentar. Las solicitudes se cancelan tras 120 segundos para evitar que la interfaz quede cargando indefinidamente.
 - **Validación del cliente:** máximo de 15 MB por archivo; también se valida en el backend. La API puede rechazar GIF animados.
 
 Los archivos se envían al servidor para procesarse. La interfaz no promete almacenamiento temporal ni permanente.

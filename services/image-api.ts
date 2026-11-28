@@ -5,6 +5,18 @@ import type {
 import { getMessage, Language } from "@/i18n/messages";
 import { makeOutputFilename } from "@/utils/files";
 
+const REQUEST_TIMEOUT_MS = 120_000;
+
+export class ApiRequestError extends Error {
+  constructor(
+    message: string,
+    readonly reason: "network" | "timeout",
+  ) {
+    super(message);
+    this.name = "ApiRequestError";
+  }
+}
+
 function getApiBaseUrl(language: Language) {
   const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL?.trim();
   if (!apiBaseUrl) {
@@ -49,18 +61,38 @@ function filenameFromDisposition(header: string | null) {
 }
 
 async function postMultipart(path: string, form: FormData, language: Language) {
-  const response = await fetch(`${getApiBaseUrl(language)}${path}`, {
-    method: "POST",
-    body: form,
-  });
-  if (!response.ok) throw new Error(await responseError(response, language));
+  const controller = new AbortController();
+  let timedOut = false;
+  const timeoutId = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, REQUEST_TIMEOUT_MS);
 
-  const blob = await response.blob();
-  if (blob.size === 0) throw new Error(getMessage(language, "emptyResponse"));
-  return {
-    blob,
-    filename: filenameFromDisposition(response.headers.get("content-disposition")),
-  };
+  try {
+    const response = await fetch(`${getApiBaseUrl(language)}${path}`, {
+      method: "POST",
+      body: form,
+      signal: controller.signal,
+    });
+    if (!response.ok) throw new Error(await responseError(response, language));
+
+    const blob = await response.blob();
+    if (blob.size === 0) throw new Error(getMessage(language, "emptyResponse"));
+    return {
+      blob,
+      filename: filenameFromDisposition(response.headers.get("content-disposition")),
+    };
+  } catch (error) {
+    if (timedOut) {
+      throw new ApiRequestError(getMessage(language, "requestTimeout"), "timeout");
+    }
+    if (error instanceof TypeError || (error instanceof DOMException && error.name === "AbortError")) {
+      throw new ApiRequestError(getMessage(language, "serviceUnavailable"), "network");
+    }
+    throw error;
+  } finally {
+    clearTimeout(timeoutId);
+  }
 }
 
 export async function convertImage(

@@ -102,7 +102,7 @@ export function ImageToolsApp() {
           )}
 
           <PrivacyNotice />
-          <StatusMessage notice={notice} />
+          <StatusMessage notice={notice} onRetry={tools.submit} />
           <Button
             className={styles.submitButton}
             onClick={tools.submit}

@@ -124,6 +124,42 @@ test("convierte los formatos admitidos y usa el nombre sugerido por la API", asy
   await expect(page.getByRole("region", { name: "Resultado listo" })).toHaveCount(0);
 });
 
+test("muestra el error de servicio caído, detiene el loading y permite reintentar", async ({ page }) => {
+  let attempts = 0;
+  await page.route("**/api/v1/pdfs/from-images", async (route) => {
+    attempts += 1;
+    if (attempts === 1) {
+      await route.abort("failed");
+      return;
+    }
+    await route.fulfill({
+      status: 200,
+      contentType: "application/pdf",
+      body: Buffer.from("%PDF-retry"),
+    });
+  });
+
+  await openHome(page);
+  await page.getByLabel("Seleccionar imágenes").setInputFiles({
+    name: "retry.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("source-image"),
+  });
+  await page.getByRole("button", { name: "Crear PDF con las imágenes seleccionadas" }).click();
+
+  await expect(
+    page.locator('[role="alert"]').filter({ hasText: "No se pudo conectar con el servicio" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Crear PDF con las imágenes seleccionadas" }),
+  ).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Intentar de nuevo" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Intentar de nuevo" }).click();
+  await expect(page.getByRole("region", { name: "Resultado listo" })).toBeVisible();
+  expect(attempts).toBe(2);
+});
+
 test("cambia de herramienta limpiando selección y resultado anterior", async ({ page }) => {
   await openHome(page);
   await page.getByLabel("Seleccionar imágenes").setInputFiles({

@@ -31,6 +31,7 @@ export type ImageItem = {
 export type Notice = {
   kind: "success" | "error" | "info";
   message: string;
+  retryable?: boolean;
 };
 
 export type ConversionResult = {
