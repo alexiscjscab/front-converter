@@ -1,5 +1,6 @@
 import { NumberField } from "@/components/ui/NumberField";
 import { SelectField } from "@/components/ui/SelectField";
+import { useLanguage } from "@/i18n/LanguageProvider";
 import type { PdfOptions, PdfOrientation, PdfPageSize, PdfQuality } from "@/types/image-tools";
 import styles from "@/styles/image-tools.module.css";
 
@@ -10,48 +11,49 @@ type PdfOptionsPanelProps = {
 };
 
 export function PdfOptionsPanel({ options, busy, onChange }: PdfOptionsPanelProps) {
+  const { t } = useLanguage();
   return (
     <div className={styles.options}>
       <SelectField
         id="pdf-page-size"
-        label="Tamaño de página"
+        label={t("pageSize")}
         value={options.pageSize}
         options={[
-          { value: "A4", label: "A4" },
-          { value: "letter", label: "Carta (Letter)" },
-          { value: "fit", label: "Ajustar a la imagen" },
+          { value: "A4", label: t("pageA4") },
+          { value: "letter", label: t("pageLetter") },
+          { value: "fit", label: t("pageFit") },
         ]}
         onValueChange={(value) => onChange("pageSize", value as PdfPageSize)}
         disabled={busy}
       />
       <SelectField
         id="pdf-orientation"
-        label="Orientación"
+        label={t("orientation")}
         value={options.orientation}
         options={[
-          { value: "auto", label: "Automática" },
-          { value: "portrait", label: "Vertical" },
-          { value: "landscape", label: "Horizontal" },
+          { value: "auto", label: t("automatic") },
+          { value: "portrait", label: t("portrait") },
+          { value: "landscape", label: t("landscape") },
         ]}
         onValueChange={(value) => onChange("orientation", value as PdfOrientation)}
         disabled={busy}
       />
       <SelectField
         id="pdf-quality"
-        label="Calidad del PDF"
+        label={t("pdfQuality")}
         value={options.quality}
         options={[
-          { value: "high", label: "Alta" },
-          { value: "balanced", label: "Equilibrada" },
-          { value: "small", label: "Archivo más pequeño" },
+          { value: "high", label: t("high") },
+          { value: "balanced", label: t("balanced") },
+          { value: "small", label: t("small") },
         ]}
         onValueChange={(value) => onChange("quality", value as PdfQuality)}
         disabled={busy}
       />
       <NumberField
         id="pdf-margin"
-        label="Margen"
-        unit="mm"
+        label={t("margin")}
+        unit={t("millimeters")}
         min={0}
         max={100}
         step={1}
@@ -59,7 +61,7 @@ export function PdfOptionsPanel({ options, busy, onChange }: PdfOptionsPanelProp
         onValueChange={(value) => onChange("marginMm", Number(value))}
         disabled={busy}
       />
-      <p className={styles.helperText}>El giro y el orden se configuran por imagen en la lista.</p>
+      <p className={styles.helperText}>{t("rotationOrderHelp")}</p>
     </div>
   );
 }

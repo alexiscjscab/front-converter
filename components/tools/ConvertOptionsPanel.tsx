@@ -1,5 +1,6 @@
 import { NumberField } from "@/components/ui/NumberField";
 import { SelectField } from "@/components/ui/SelectField";
+import { useLanguage } from "@/i18n/LanguageProvider";
 import type { ImageOutputFormat } from "@/types/image-tools";
 import styles from "@/styles/image-tools.module.css";
 
@@ -27,11 +28,12 @@ export function ConvertOptionsPanel({
   onFormatChange,
   onQualityChange,
 }: ConvertOptionsPanelProps) {
+  const { t } = useLanguage();
   return (
     <div className={styles.options}>
       <SelectField
         id="image-format"
-        label="Formato de salida"
+        label={t("outputFormat")}
         value={format}
         options={FORMAT_OPTIONS}
         onValueChange={(value) => onFormatChange(value as ImageOutputFormat)}
@@ -39,8 +41,8 @@ export function ConvertOptionsPanel({
       />
       <NumberField
         id="image-quality"
-        label="Calidad"
-        unit="1–100"
+        label={t("quality")}
+        unit={t("qualityRange")}
         min={1}
         max={100}
         step={1}
@@ -48,7 +50,7 @@ export function ConvertOptionsPanel({
         onValueChange={onQualityChange}
         disabled={busy}
       />
-      <p className={styles.helperText}>Las dimensiones originales de la imagen se conservan.</p>
+      <p className={styles.helperText}>{t("dimensionsKept")}</p>
     </div>
   );
 }

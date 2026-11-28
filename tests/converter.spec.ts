@@ -16,6 +16,25 @@ test("muestra la bienvenida animada y luego deja ver la aplicación", async ({ p
   await expect(page.getByRole("heading", { name: /Tus imágenes/ })).toBeVisible();
 });
 
+test("cambia todo el contenido a inglés y recuerda el idioma elegido", async ({ page }) => {
+  await openHome(page);
+  await page.getByRole("button", { name: "Cambiar idioma" }).click();
+
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.getByRole("heading", { name: "Your images, in the format you need." })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Create a PDF", exact: true })).toBeVisible();
+  await expect(page.getByLabel("Page size")).toBeVisible();
+  await expect(page.getByText("Your images will be sent to the server for processing.", { exact: false })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Alexis Beas", exact: true })).toBeVisible();
+
+  await page.reload();
+  const welcome = page.getByRole("status", { name: "Loading Utilia" });
+  await expect(welcome).toBeVisible();
+  await expect(welcome).toBeHidden();
+  await expect(page.getByRole("heading", { name: "Your images, in the format you need." })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Change language" })).toHaveText("ES");
+});
+
 test("crea PDF con orden, rotaciones y opciones seleccionadas", async ({ page }) => {
   let uploadedNames: string[] = [];
   let submittedOptions: Record<string, unknown> | undefined;

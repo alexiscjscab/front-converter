@@ -2,6 +2,7 @@
 
 import { ChangeEvent, DragEvent, useCallback, useEffect, useRef, useState } from "react";
 import { convertImage, createPdf } from "@/services/image-api";
+import { useLanguage } from "@/i18n/LanguageProvider";
 import type {
   ConversionResult,
   ImageItem,
@@ -29,6 +30,7 @@ const DEFAULT_PDF_OPTIONS: Required<Omit<PdfOptions, "rotations">> = {
 };
 
 export function useImageTools() {
+  const { language, t } = useLanguage();
   const [mode, setMode] = useState<ToolMode>("pdf");
   const [items, setItems] = useState<ImageItem[]>([]);
   const [pdfOptions, setPdfOptions] = useState(DEFAULT_PDF_OPTIONS);
@@ -64,11 +66,12 @@ export function useImageTools() {
       incoming,
       currentMode,
       currentMode === "convert" ? 0 : itemCountRef.current,
+      language,
     );
     if (!validation.accepted.length) {
       setNotice({
         kind: "error",
-        message: validation.errors[0] ?? "No se pudo añadir ningún archivo.",
+        message: validation.errors[0] ?? t("noFilesAccepted"),
       });
       return;
     }
@@ -98,10 +101,13 @@ export function useImageTools() {
         ? { kind: "error", message: validation.errors.join(" ") }
         : {
             kind: "info",
-            message: `${newItems.length} ${newItems.length === 1 ? "imagen añadida" : "imágenes añadidas"}.`,
+            message:
+              newItems.length === 1
+                ? t("addedOneImage")
+                : t("addedManyImages", { count: newItems.length }),
           },
     );
-  }, []);
+  }, [language, t]);
 
   const onFileChange = useCallback(
     (event: ChangeEvent<HTMLInputElement>) => {
@@ -128,8 +134,8 @@ export function useImageTools() {
       itemCountRef.current = next.length;
       return next;
     });
-    setNotice({ kind: "info", message: "Imagen quitada de la selección." });
-  }, []);
+    setNotice({ kind: "info", message: t("removedImage") });
+  }, [t]);
 
   const clearSelectedFiles = useCallback(() => {
     objectUrls.current.forEach((url) => URL.revokeObjectURL(url));
@@ -141,17 +147,17 @@ export function useImageTools() {
   const resetSelection = useCallback(() => {
     clearSelectedFiles();
     setResult(null);
-    setNotice({ kind: "info", message: "Selección reiniciada." });
-  }, [clearSelectedFiles]);
+    setNotice({ kind: "info", message: t("selectionReset") });
+  }, [clearSelectedFiles, t]);
 
   const handleDownloadComplete = useCallback(() => {
     clearSelectedFiles();
     setResult(null);
     setNotice({
       kind: "info",
-      message: "Descarga iniciada. Ya puedes empezar una nueva tarea.",
+      message: t("downloadStarted"),
     });
-  }, [clearSelectedFiles]);
+  }, [clearSelectedFiles, t]);
 
   const moveItem = useCallback((index: number, direction: -1 | 1) => {
     setItems((current) => {
@@ -184,9 +190,9 @@ export function useImageTools() {
     setMode(nextMode);
     setNotice({
       kind: "info",
-      message: "Selección reiniciada para empezar con esta herramienta.",
+      message: t("selectionResetForTool"),
     });
-  }, [clearSelectedFiles]);
+  }, [clearSelectedFiles, t]);
 
   const updatePdfOptions = useCallback(
     (key: keyof typeof DEFAULT_PDF_OPTIONS, value: string | number) => {
@@ -203,11 +209,11 @@ export function useImageTools() {
 
   const submit = useCallback(async () => {
     if (!items.length) {
-      setNotice({ kind: "error", message: "Añade al menos una imagen para continuar." });
+      setNotice({ kind: "error", message: t("addImageToContinue") });
       return;
     }
     if (mode === "pdf" && items.length > MAX_PDF_FILES) {
-      setNotice({ kind: "error", message: `El máximo es ${MAX_PDF_FILES} imágenes por PDF.` });
+      setNotice({ kind: "error", message: t("pdfImageLimit") });
       return;
     }
     if (
@@ -216,7 +222,7 @@ export function useImageTools() {
         pdfOptions.marginMm < 0 ||
         pdfOptions.marginMm > 100)
     ) {
-      setNotice({ kind: "error", message: "El margen debe ser un entero entre 0 y 100 mm." });
+      setNotice({ kind: "error", message: t("invalidMargin") });
       return;
     }
     const quality = Number(convertQuality);
@@ -224,7 +230,7 @@ export function useImageTools() {
       mode === "convert" &&
       (!Number.isInteger(quality) || quality < 1 || quality > 100)
     ) {
-      setNotice({ kind: "error", message: "La calidad debe ser un entero entre 1 y 100." });
+      setNotice({ kind: "error", message: t("invalidQuality") });
       return;
     }
 
@@ -232,7 +238,7 @@ export function useImageTools() {
     setProcessing(true);
     setNotice({
       kind: "info",
-      message: "Enviando imágenes y procesando en el servidor…",
+      message: t("sending"),
     });
 
     try {
@@ -244,8 +250,9 @@ export function useImageTools() {
                 ...pdfOptions,
                 rotations: items.map((item) => item.rotation),
               },
+              language,
             )
-          : await convertImage(items[0].file, targetFormat, quality);
+          : await convertImage(items[0].file, targetFormat, quality, language);
 
       const filename =
         response.filename ||
@@ -259,19 +266,19 @@ export function useImageTools() {
         previewUrl,
         kind: mode === "pdf" ? "pdf" : "image",
       });
-      setNotice({ kind: "success", message: "El archivo está listo para previsualizar o descargar." });
+      setNotice({ kind: "success", message: t("resultAvailable") });
     } catch (error) {
       setNotice({
         kind: "error",
         message:
           error instanceof Error
             ? error.message
-            : "No se pudo conectar con el servidor. Inténtalo de nuevo.",
+            : t("connectionError"),
       });
     } finally {
       setProcessing(false);
     }
-  }, [convertQuality, items, mode, pdfOptions, targetFormat]);
+  }, [convertQuality, items, language, mode, pdfOptions, t, targetFormat]);
 
   return {
     mode,

@@ -36,6 +36,22 @@
 .brandMark svg { width: 23px; height: 23px; }
 .brandDot { color: var(--green); }
 .headerNote { color: #78837f; font-size: 12px; }
+.headerActions { display: flex; align-items: center; gap: 14px; }
+.languageButton {
+  min-width: 39px;
+  min-height: 31px;
+  padding: 0 8px;
+  border: 1px solid #dfe7df;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--green);
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+.languageButton:hover { border-color: #b7cabe; background: white; }
 
 .intro {
   padding: 61px 0 30px;

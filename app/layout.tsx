@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { WelcomeLoader } from "@/components/ui/WelcomeLoader";
+import { LanguageProvider } from "@/i18n/LanguageProvider";
 import "@/styles/globals.css";
 
 export const metadata: Metadata = {
@@ -16,8 +17,10 @@ export default function RootLayout({
   return (
     <html lang="es">
       <body>
-        {children}
-        <WelcomeLoader />
+        <LanguageProvider>
+          {children}
+          <WelcomeLoader />
+        </LanguageProvider>
       </body>
     </html>
   );

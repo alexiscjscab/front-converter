@@ -1,4 +1,5 @@
 import type { FileValidationResult, ToolMode } from "@/types/image-tools";
+import { getMessage, Language } from "@/i18n/messages";
 
 export const MAX_PDF_FILES = 10;
 export const MAX_FILE_SIZE_BYTES = 15 * 1024 * 1024;
@@ -28,6 +29,7 @@ export function validateImageFiles(
   files: File[],
   mode: ToolMode,
   currentCount: number,
+  language: Language = "es",
 ): FileValidationResult {
   const errors: string[] = [];
   const valid: File[] = [];
@@ -35,9 +37,9 @@ export function validateImageFiles(
 
   for (const file of files) {
     if (!extensionPattern.test(file.name) || forbiddenImageTypes.has(file.type)) {
-      errors.push(`${file.name}: formato no compatible. No se admiten SVG ni BMP.`);
+      errors.push(getMessage(language, "unsupportedFile", { name: file.name }));
     } else if (file.size > MAX_FILE_SIZE_BYTES) {
-      errors.push(`${file.name}: supera el límite de 15 MB.`);
+      errors.push(getMessage(language, "oversizedFile", { name: file.name }));
     } else {
       valid.push(file);
     }
@@ -46,7 +48,7 @@ export function validateImageFiles(
   if (mode === "convert" && valid.length > 1) {
     return {
       accepted: [],
-      errors: ["La conversión admite una imagen por vez."],
+      errors: [getMessage(language, "oneImageLimit")],
     };
   }
 
@@ -54,8 +56,8 @@ export function validateImageFiles(
   if (valid.length > availableSlots) {
     errors.push(
       mode === "pdf"
-        ? `El máximo es ${MAX_PDF_FILES} imágenes por PDF.`
-        : "La conversión admite una imagen por vez.",
+        ? getMessage(language, "pdfImageLimit")
+        : getMessage(language, "oneImageLimit"),
     );
   }
 

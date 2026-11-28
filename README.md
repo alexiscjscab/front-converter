@@ -32,6 +32,7 @@ El navegador envía multipart sin fijar manualmente `Content-Type`, para que el 
 
 ## Herramientas
 
+- **Idiomas:** el selector `EN` / `ES` cambia toda la interfaz, mensajes, accesibilidad y bienvenida. La preferencia se guarda en el navegador; el idioma predeterminado es español.
 - **Convertir imagen:** formatos de entrada JPEG/JPG, PNG, WebP, TIFF, GIF estático y AVIF; salida PNG, JPEG, WebP, TIFF, GIF o AVIF. Se excluyen SVG y BMP. Las dimensiones originales se conservan; calidad entre 1 y 100.
 - **Crear PDF:** hasta 10 imágenes, orden y giro por página, tamaño A4/Letter/Fit, orientación, calidad y márgenes de 0 a 100 mm.
 - **Resultado:** previsualización de imagen o PDF, nombre sugerido de `Content-Disposition` y descarga explícita. Los objetos URL se revocan al reemplazar el resultado o desmontar el flujo.

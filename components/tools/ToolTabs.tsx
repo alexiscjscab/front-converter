@@ -1,5 +1,6 @@
 import type { ToolMode } from "@/types/image-tools";
 import { Button } from "@/components/ui/Button";
+import { useLanguage } from "@/i18n/LanguageProvider";
 import styles from "@/styles/image-tools.module.css";
 
 type ToolTabsProps = {
@@ -9,8 +10,9 @@ type ToolTabsProps = {
 };
 
 export function ToolTabs({ mode, busy, onChange }: ToolTabsProps) {
+  const { t } = useLanguage();
   return (
-    <nav className={styles.modeTabs} aria-label="Tipo de herramienta">
+    <nav className={styles.modeTabs} aria-label={t("toolType")}>
       <Button
         className={`${styles.modeTab} ${mode === "pdf" ? styles.activeTab : ""}`}
         aria-pressed={mode === "pdf"}
@@ -18,7 +20,7 @@ export function ToolTabs({ mode, busy, onChange }: ToolTabsProps) {
         onClick={() => onChange("pdf")}
       >
         <span className={styles.tabIcon} aria-hidden="true">▤</span>
-        Crear un PDF
+        {t("createPdf")}
       </Button>
       <Button
         className={`${styles.modeTab} ${mode === "convert" ? styles.activeTab : ""}`}
@@ -27,7 +29,7 @@ export function ToolTabs({ mode, busy, onChange }: ToolTabsProps) {
         onClick={() => onChange("convert")}
       >
         <span className={styles.tabIcon} aria-hidden="true">↗</span>
-        Convertir imagen
+        {t("convertImage")}
       </Button>
     </nav>
   );

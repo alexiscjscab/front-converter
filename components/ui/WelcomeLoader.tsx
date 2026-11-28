@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from "react";
 import styles from "@/styles/welcome-loader.module.css";
+import { useLanguage } from "@/i18n/LanguageProvider";
 
 export function WelcomeLoader() {
+  const { t } = useLanguage();
   const [visible, setVisible] = useState(true);
   const [leaving, setLeaving] = useState(false);
 
@@ -30,7 +32,7 @@ export function WelcomeLoader() {
     <div
       className={`${styles.overlay} ${leaving ? styles.leaving : ""}`}
       role="status"
-      aria-label="Cargando Utilia"
+      aria-label={t("welcomeLabel")}
       aria-live="polite"
     >
       <div className={styles.welcomeCard}>
@@ -50,8 +52,8 @@ export function WelcomeLoader() {
           </svg>
         </span>
         <p className={styles.brandName}>utilia<span>.</span></p>
-        <p className={styles.message}>Preparando tus herramientas</p>
-        <p className={styles.tagline}>Convierte, crea y organiza tus archivos.</p>
+        <p className={styles.message}>{t("welcomeMessage")}</p>
+        <p className={styles.tagline}>{t("welcomeTagline")}</p>
         <span className={styles.loader} aria-hidden="true">
           <i />
           <i />

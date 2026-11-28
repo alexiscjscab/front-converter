@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/Button";
 import type { ImageItem } from "@/types/image-tools";
 import { formatFileSize } from "@/utils/files";
+import { useLanguage } from "@/i18n/LanguageProvider";
 import styles from "@/styles/image-tools.module.css";
 
 type ImageQueueProps = {
@@ -20,12 +21,13 @@ export function ImageQueue({
   onMove,
   onRotate,
 }: ImageQueueProps) {
+  const { t } = useLanguage();
   if (items.length === 0) {
     return (
       <div className={styles.emptyState}>
         <span className={styles.emptyGlyph} aria-hidden="true">✳</span>
-        <p>Tus imágenes aparecerán aquí</p>
-        <span>El orden que elijas será el orden de las páginas.</span>
+        <p>{t("emptyQueueTitle")}</p>
+        <span>{t("emptyQueueHelp")}</span>
       </div>
     );
   }
@@ -34,11 +36,13 @@ export function ImageQueue({
     <div className={styles.fileList}>
       <div className={styles.listHeader}>
         <span>
-          {items.length} {items.length === 1 ? "imagen seleccionada" : "imágenes seleccionadas"}
+          {items.length === 1
+            ? t("oneImageSelected", { count: items.length })
+            : t("manyImagesSelected", { count: items.length })}
         </span>
-        <span>Orden del documento</span>
+        <span>{t("documentOrder")}</span>
       </div>
-      <ol className={styles.imageList} aria-label="Imágenes seleccionadas">
+      <ol className={styles.imageList} aria-label={t("imageListLabel")}>
         {items.map((item, index) => (
           <li className={styles.imageRow} key={item.id}>
             <span className={styles.orderNumber}>{String(index + 1).padStart(2, "0")}</span>
@@ -55,22 +59,22 @@ export function ImageQueue({
                 <>
                   <Button
                     className={styles.iconButton}
-                    aria-label={`Girar ${item.file.name} 90 grados`}
-                    title="Girar 90°"
+                    aria-label={t("rotateFile", { name: item.file.name })}
+                    title={t("rotateTitle")}
                     onClick={() => onRotate(item.id)}
                     disabled={busy}
                   >↻</Button>
                   <Button
                     className={styles.iconButton}
-                    aria-label={`Mover ${item.file.name} hacia arriba`}
-                    title="Mover arriba"
+                    aria-label={t("moveUp", { name: item.file.name })}
+                    title={t("moveUpTitle")}
                     onClick={() => onMove(index, -1)}
                     disabled={busy || index === 0}
                   >↑</Button>
                   <Button
                     className={styles.iconButton}
-                    aria-label={`Mover ${item.file.name} hacia abajo`}
-                    title="Mover abajo"
+                    aria-label={t("moveDown", { name: item.file.name })}
+                    title={t("moveDownTitle")}
                     onClick={() => onMove(index, 1)}
                     disabled={busy || index === items.length - 1}
                   >↓</Button>
@@ -78,8 +82,8 @@ export function ImageQueue({
               )}
               <Button
                 className={`${styles.iconButton} ${styles.removeButton}`}
-                aria-label={`Quitar ${item.file.name}`}
-                title="Quitar imagen"
+                aria-label={t("removeFile", { name: item.file.name })}
+                title={t("removeTitle")}
                 onClick={() => onRemove(item.id)}
                 disabled={busy}
               >×</Button>
@@ -88,7 +92,7 @@ export function ImageQueue({
         ))}
       </ol>
       {mode === "pdf" && (
-        <p className={styles.reorderHint}>Usa las flechas para cambiar el orden de las páginas.</p>
+        <p className={styles.reorderHint}>{t("reorderHelp")}</p>
       )}
     </div>
   );

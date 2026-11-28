@@ -1,6 +1,7 @@
 "use client";
 
 import { ChangeEvent, DragEvent } from "react";
+import { useLanguage } from "@/i18n/LanguageProvider";
 import styles from "@/styles/image-tools.module.css";
 import type { ToolMode } from "@/types/image-tools";
 
@@ -17,10 +18,11 @@ export function FileDropzone({
   acceptedExtensions,
   onFiles,
 }: FileDropzoneProps) {
+  const { t } = useLanguage();
   const description =
     mode === "pdf"
-      ? "JPG, PNG, WebP, TIFF, GIF estático o AVIF · hasta 10 imágenes · 15 MB por archivo"
-      : "JPG, PNG, WebP, TIFF, GIF estático o AVIF · una imagen · 15 MB";
+      ? t("pdfDropDescription")
+      : t("imageDropDescription");
 
   function onChange(event: ChangeEvent<HTMLInputElement>) {
     if (event.target.files) onFiles(event.target.files);
@@ -45,7 +47,7 @@ export function FileDropzone({
         multiple={mode === "pdf"}
         onChange={onChange}
         disabled={busy}
-        aria-label={mode === "pdf" ? "Seleccionar imágenes" : "Seleccionar una imagen"}
+        aria-label={mode === "pdf" ? t("selectImages") : t("selectImage")}
       />
       <span className={styles.uploadIcon} aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none">
@@ -58,9 +60,9 @@ export function FileDropzone({
           />
         </svg>
       </span>
-      <span className={styles.dropTitle}>Arrastra tus imágenes aquí</span>
+      <span className={styles.dropTitle}>{t("dropTitle")}</span>
       <span className={styles.dropSub}>
-        o <span className={styles.browseText}>explora tus archivos</span>
+        {t("dropOr")} <span className={styles.browseText}>{t("browseFiles")}</span>
       </span>
       <span className={styles.fileHint}>{description}</span>
     </label>

@@ -2,6 +2,7 @@
 
 import { Button } from "@/components/ui/Button";
 import { useImageTools } from "@/hooks/useImageTools";
+import { useLanguage } from "@/i18n/LanguageProvider";
 import { ConversionResult } from "./ConversionResult";
 import { ConvertOptionsPanel } from "./ConvertOptionsPanel";
 import { FileDropzone } from "./FileDropzone";
@@ -16,6 +17,7 @@ import styles from "@/styles/image-tools.module.css";
 
 export function ImageToolsApp() {
   const tools = useImageTools();
+  const { t } = useLanguage();
   const {
     mode,
     items,
@@ -32,11 +34,9 @@ export function ImageToolsApp() {
       <ToolHeader />
 
       <section className={styles.intro}>
-        <p className={styles.eyebrow}>SIMPLE. CLARO. A TU MANERA.</p>
-        <h1>Tus imágenes,<br className={styles.mobileBreak} /> en el formato que necesitas.</h1>
-        <p className={styles.subtitle}>
-          Une tus imágenes en un PDF o convierte entre PNG, JPEG y más. Sin complicaciones.
-        </p>
+        <p className={styles.eyebrow}>{t("eyebrow")}</p>
+        <h1>{t("headline")}</h1>
+        <p className={styles.subtitle}>{t("subtitle")}</p>
       </section>
 
       <ToolTabs mode={mode} busy={processing} onChange={tools.changeMode} />
@@ -45,8 +45,8 @@ export function ImageToolsApp() {
         <section className={styles.filesPanel} aria-labelledby="files-heading">
           <div className={styles.sectionHeading}>
             <div>
-              <p className={styles.stepLabel}>PASO 1</p>
-              <h2 id="files-heading">Añade tus imágenes</h2>
+              <p className={styles.stepLabel}>{t("stepOne")}</p>
+              <h2 id="files-heading">{t("addImages")}</h2>
             </div>
             {items.length > 0 && (
               <Button
@@ -54,7 +54,7 @@ export function ImageToolsApp() {
                 onClick={tools.resetSelection}
                 disabled={processing}
               >
-                Reiniciar
+                {t("reset")}
               </Button>
             )}
           </div>
@@ -78,9 +78,9 @@ export function ImageToolsApp() {
         <aside className={styles.settingsPanel} aria-labelledby="settings-heading">
           <div className={styles.sectionHeading}>
             <div>
-              <p className={styles.stepLabel}>PASO 2</p>
+              <p className={styles.stepLabel}>{t("stepTwo")}</p>
               <h2 id="settings-heading">
-                {mode === "pdf" ? "Ajusta tu PDF" : "Elige el formato"}
+                {mode === "pdf" ? t("pdfSettings") : t("chooseFormat")}
               </h2>
             </div>
           </div>
@@ -109,27 +109,29 @@ export function ImageToolsApp() {
             disabled={processing}
             aria-label={
               mode === "pdf"
-                ? "Crear PDF con las imágenes seleccionadas"
-                : "Convertir imagen al formato seleccionado"
+                ? t("createPdfAccessible")
+                : t("convertAccessible")
             }
           >
             {processing ? (
               <>
                 <span className={styles.spinner} aria-hidden="true" />
-                Procesando…
+                {t("processing")}
               </>
             ) : mode === "pdf" ? (
-              <>Crear PDF <span aria-hidden="true">→</span></>
+              <>{t("createPdfAction")} <span aria-hidden="true">→</span></>
             ) : (
-              <>Convertir imagen <span aria-hidden="true">→</span></>
+              <>{t("convertAction")} <span aria-hidden="true">→</span></>
             )}
           </Button>
           <p className={styles.noFilesHint}>
             {items.length === 0
-              ? "Añade imágenes para habilitar tu conversión."
+              ? t("addImagesHint")
               : mode === "convert" && items.length > 1
-                ? "Quita imágenes hasta dejar solo una para convertir."
-                : `${items.length} ${items.length === 1 ? "archivo listo" : "archivos listos"} para procesar.`}
+                ? t("singleImageHint")
+                : items.length === 1
+                  ? t("oneFileReady", { count: items.length })
+                  : t("manyFilesReady", { count: items.length })}
           </p>
         </aside>
       </div>
